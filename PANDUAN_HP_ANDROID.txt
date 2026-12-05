@@ -1,0 +1,28 @@
+PANDUAN MEMBUAT APK 25AI LANGSUNG DARI HP ANDROID
+
+Persyaratan:
+- Android 9 atau lebih baru (HP Android 10 memenuhi syarat OS minimum).
+- Disarankan ruang kosong minimal 4 GB dan RAM kosong sekitar 1.5-2 GB atau lebih.
+- Koneksi Wi-Fi untuk setup awal dan mengunduh komponen build.
+
+Aplikasi pembuat APK:
+Code on the Go (CoGo), unduh hanya dari situs resmi:
+https://appdevforall.org/code-on-the-go/
+
+Langkah:
+1. Unduh dan pasang Code on the Go dari situs resmi.
+2. Buka aplikasi dan ikuti proses setup/izin yang diminta.
+3. Unduh file 25AI-Android-Project.zip ke HP.
+4. Ekstrak ZIP menggunakan aplikasi Files/Pengelola File. Pastikan folder hasil ekstrak bernama 25ai-android.
+5. Di Code on the Go pilih Open Existing Project.
+6. Pilih folder 25ai-android (folder yang berisi settings.gradle dan build.gradle).
+7. Tunggu sinkronisasi Gradle dan pengunduhan komponen selesai. Gunakan Wi-Fi dan jangan tutup aplikasi.
+8. Jalankan Build/Run dari Code on the Go.
+9. Jika build berhasil, gunakan menu Export pada command slider untuk menyalin APK ke folder yang dapat diakses.
+10. Buka APK dari File Manager dan izinkan pemasangan dari sumber tersebut bila Android meminta.
+
+Catatan penting:
+- Proyek ini masih prototipe antarmuka. Tombol Generate belum membuat video AI sungguhan.
+- Untuk fitur AI sungguhan diperlukan backend/server, API model video atau model yang di-host sendiri, antrean pekerjaan, penyimpanan, pemrosesan FFmpeg, autentikasi, dan sistem kredit.
+- Jangan menyimpan API key rahasia di dalam APK.
+- Jika build gagal, kirim screenshot pesan error lengkap untuk diperiksa.
