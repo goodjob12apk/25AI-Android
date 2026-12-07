@@ -1,0 +1,14 @@
+
+25AI/
+├── worker/
+│   ├── index.js
+│   ├── autopilot.js
+│   ├── providers.js
+│   └── wrangler.toml
+└── app/
+    └── src/
+        └── main/
+            ├── AndroidManifest.xml
+            ├── java/
+            └── assets/
+                └── index.html
