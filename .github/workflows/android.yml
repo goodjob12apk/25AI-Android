@@ -1,7 +1,4 @@
 
-
-
-
 name: Build 25AI Android APK
 
 on:
@@ -42,4 +39,3 @@ jobs:
           name: 25AI-Android-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-
