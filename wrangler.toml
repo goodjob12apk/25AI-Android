@@ -1,0 +1,11 @@
+
+name = "25ai-worker"
+main = "worker/index.js"
+compatibility_date = "2026-12-08"
+workers_dev = true
+
+[assets]
+directory = "./app/src/main/assets"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
