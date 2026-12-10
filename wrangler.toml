@@ -1,7 +1,11 @@
-
-name = "25ai-backend"
+name = "25ai2026"
 main = "worker/index.js"
 compatibility_date = "2026-12-07"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "25ai-jobs"
+database_id = "9bf30c59-0b2b-49b5-9291-d9b11c4467bf"
 
 [assets]
 directory = "./app/src/main/assets"
