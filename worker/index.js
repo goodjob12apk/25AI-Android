@@ -461,6 +461,36 @@ export default {
       const body = await readBody(request);
       const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
       const type = body?.type || "video";
+      const sourceUrl = typeof body?.source_url === "string"
+        ? body.source_url.trim() : "";
+
+      if (sourceUrl) {
+        let parsed;
+        try {
+          parsed = new URL(sourceUrl);
+        } catch {
+          return json({ error: "URL referensi tidak valid" }, 400);
+        }
+
+        const allowedHosts = [
+          "youtube.com", "youtu.be", "instagram.com",
+          "tiktok.com", "facebook.com", "fb.watch",
+          "vimeo.com", "dailymotion.com"
+        ];
+
+        const hostAllowed = allowedHosts.some(host =>
+          parsed.hostname === host ||
+          parsed.hostname.endsWith("." + host)
+        );
+
+        if (
+          parsed.protocol !== "https:" ||
+          parsed.username || parsed.password ||
+          !hostAllowed || sourceUrl.length > 2048
+        ) {
+          return json({ error: "Domain URL referensi tidak didukung" }, 400);
+        }
+      }
 
       if (!prompt || prompt.length > 5000) {
         return json({ error: "Prompt tidak valid" }, 400);
@@ -472,9 +502,10 @@ export default {
       const id = crypto.randomUUID();
       try {
         await env.DB.prepare(`
-          INSERT INTO jobs (id, type, prompt, status, user_id)
-          VALUES (?, ?, ?, 'queued', ?)
-        `).bind(id, type, prompt, user.id).run();
+          INSERT INTO jobs
+            (id, type, prompt, status, user_id, source_url)
+          VALUES (?, ?, ?, 'queued', ?, ?)
+        `).bind(id, type, prompt, user.id, sourceUrl || null).run();
 
         return json({ success: true, id, status: "queued" }, 201);
       } catch {
@@ -488,7 +519,7 @@ export default {
       if (!user) return json({ error: "Login diperlukan" }, 401);
 
       const job = await env.DB.prepare(`
-        SELECT id, type, prompt, status, result_url, error,
+        SELECT id, type, prompt, source_url, status, result_url, error,
           created_at, updated_at, claimed_at, completed_at
         FROM jobs WHERE id = ? AND user_id = ?
       `).bind(statusMatch[1], user.id).first();
@@ -515,7 +546,7 @@ export default {
             ORDER BY created_at ASC LIMIT 1
           )
           AND status = 'queued'
-          RETURNING id, type, prompt, created_at
+          RETURNING id, type, prompt, source_url, created_at
         `).first();
 
         return json({ success: true, job: job || null });

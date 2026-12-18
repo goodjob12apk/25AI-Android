@@ -1,318 +1,189 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#D9EBDD"><title>25AI</title>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#D9EBDD">
+<title>25AI</title>
 <style>
-:root{--bg:#D9EBDD;--panel:#405448;--panel2:#52695A;--green:#B8D9BD;--mint:#A8D5BD;--muted:#52695A;--white:#263B30}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#D9EBDD 0,#D9EBDD 48%);font-family:Arial, sans-serif;color:var(--white);padding-bottom:82px}.top{display:flex;align-items:center;justify-content:space-between;padding:17px 18px}.brand{font-size:25px;font-weight:900;letter-spacing:1px}.brand span{color:var(--green)}.pill{border:1px solid #AFC8B5;background:#D9EBDD;color:#263B30;border-radius:22px;padding:9px 13px;font-size:12px}.hero{margin:8px 16px 18px;padding:21px 18px;border:1px solid #B7CEBB;border-radius:20px;background:linear-gradient(130deg,#A8CDB1,#D9EBDD 65%,#405448);box-shadow:0 10px 35px #405448}.eyebrow{color:var(--green);font-size:11px;letter-spacing:2px;font-weight:bold}.hero h1{font-size:26px;line-height:1.13;margin:9px 0}.hero p{color:#405448;font-size:13px;line-height:1.5;margin:0 0 16px}.cta{background:linear-gradient(90deg,var(--mint),var(--green));border:0;border-radius:13px;color:#263B30;font-weight:800;padding:13px 17px;font-size:14px}.section{padding:0 16px;margin:20px 0}.section h2{font-size:19px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.tile{background:linear-gradient(145deg,#D9EBDD,#D9EBDD);border:1px solid #AFC8B5;border-radius:17px;padding:16px 13px;min-height:116px}.tile .ico{font-size:25px}.tile b{display:block;margin-top:10px;font-size:14px}.tile small{color:var(--muted);display:block;margin-top:5px;font-size:11px}.wide{grid-column:1/-1;min-height:auto}.notice{background:#405448;border:1px solid #AFC8B5;border-radius:13px;padding:12px;color:#52695A;font-size:12px;line-height:1.5}.nav{position:fixed;bottom:0;left:0;right:0;background:#D9EBDD;border-top:1px solid #AFC8B5;display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}.nav button{background:none;border:0;color:#52695A;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}.nav button strong{font-size:20px}.nav button.active{color:var(--green)}.page{display:none}.page.active{display:block}.back{color:var(--green);border:0;background:none;padding:10px 0;font-size:14px}.field{margin:13px 0}.field label{display:block;font-size:12px;color:#52695A;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;background:#405448;border:1px solid #AFC8B5;border-radius:12px;padding:13px;color:white;font-size:14px;outline:none}.field textarea{min-height:110px;resize:vertical}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid #AFC8B5;border-radius:22px;padding:8px 12px;font-size:12px;color:#263B30;background:#D9EBDD}.chip.sel{border-color:var(--green);color:var(--green);background:#C3DDC8}.full{width:100%;margin-top:10px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.bar{height:1px;background:#AFC8B5;margin:18px 0}.logo{width:54px;height:54px;object-fit:cover;border-radius:15px;vertical-align:middle;margin-right:9px}
-</style></head><body>
-<header class="top"><div class="brand">25<span>AI</span></div><button class="pill" onclick="show('profile')">Akun • Guest</button></header>
+:root{--bg:#D9EBDD;--panel:#405448;--panel2:#52695A;--green:#B8D9BD;--mint:#A8D5BD;--muted:#52695A;--white:#263B30;--line:#AFC8B5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--white);padding-bottom:82px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:17px 18px}.brand{font-size:25px;font-weight:900;letter-spacing:1px}.brand span{color:#52695A}
+.pill{border:1px solid var(--line);background:var(--bg);color:var(--white);border-radius:22px;padding:9px 13px;font-size:12px}
+.hero{margin:8px 16px 18px;padding:21px 18px;border:1px solid #B7CEBB;border-radius:20px;background:linear-gradient(130deg,#A8CDB1,#D9EBDD 65%,#405448);box-shadow:0 10px 35px #405448}
+.eyebrow{color:#405448;font-size:11px;letter-spacing:2px;font-weight:bold}.hero h1{font-size:26px;line-height:1.13;margin:9px 0}.hero p{color:#405448;font-size:13px;line-height:1.5;margin:0 0 16px}
+.cta{background:linear-gradient(90deg,var(--mint),var(--green));border:0;border-radius:13px;color:#263B30;font-weight:800;padding:13px 17px;font-size:14px}
+.section{padding:0 16px;margin:20px 0}.section h2{font-size:19px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.tile{background:#E7F1E8;border:1px solid var(--line);border-radius:17px;padding:16px 13px;min-height:116px}.tile .ico{font-size:25px}.tile b{display:block;margin-top:10px;font-size:14px}.tile small{color:var(--muted);display:block;margin-top:5px;font-size:11px}
+.wide{grid-column:1/-1;min-height:auto}.notice{background:#E7F1E8;border:1px solid var(--line);border-radius:13px;padding:12px;color:var(--muted);font-size:12px;line-height:1.5}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#D9EBDD;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(12px);z-index:5}
+.nav button{background:none;border:0;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}.nav button strong{font-size:20px}.nav button.active{color:#263B30}
+.page{display:none}.page.active{display:block}.back{color:#405448;border:0;background:none;padding:10px 0;font-size:14px}
+.field{margin:13px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}.field input,.field textarea,.field select{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--white);font-size:14px;outline:none}.field textarea{min-height:110px;resize:vertical}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:22px;padding:8px 12px;font-size:12px;color:var(--white);background:#E7F1E8}.chip.sel{border-color:#52695A;color:#263B30;background:#C3DDC8}
+.full{width:100%;margin-top:10px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.bar{height:1px;background:var(--line);margin:18px 0}
+.card{background:#E7F1E8;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.secondary{background:transparent;border:1px solid var(--line);border-radius:12px;padding:11px;color:var(--white);font-weight:700}.danger{color:#9a3028;border-color:#d7aaa5}.status{font-size:12px;font-weight:bold}.hidden{display:none!important}button:disabled{opacity:.55}.video{width:100%;max-height:360px;background:#111;border-radius:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">25<span>AI</span></div><button class="pill" id="accountButton" onclick="show('profile')">Akun • Guest</button></header>
 <main>
 <section id="home" class="page active">
- <div class="hero"><div class="eyebrow">AI VIDEO STUDIO</div><h1>Ubah imajinasi<br>menjadi video.</h1><p>Buat konsep video dari teks atau gambar, susun adegan, lalu gabungkan menjadi cerita panjang.</p><button class="cta" onclick="show('create')">＋ Buat Video</button></div>
+ <div class="hero"><div class="eyebrow">AI VIDEO STUDIO</div><h1>Ubah imajinasi<br>menjadi video.</h1><p>Kirim prompt ke backend 25AI. Google Colab akan mengambil pekerjaan dari antrean dan mengirimkan hasil render.</p><button class="cta" onclick="guardCreate()">＋ Buat Video</button></div>
  <div class="section"><h2>Mulai berkarya</h2><div class="grid">
-  <div class="tile" onclick="show('create')"><div class="ico">✍️</div><b>Text to Video</b><small>Ubah prompt menjadi adegan</small></div>
-  <div class="tile" onclick="show('image')"><div class="ico">🖼️</div><b>Image to Video</b><small>Hidupkan foto menjadi klip</small></div>
-  <div class="tile" onclick="show('story')"><div class="ico">🎬</div><b>Long Video Studio</b><small>Rancang video hingga 60 menit</small></div>
-  <div class="tile" onclick="show('assets')"><div class="ico">📁</div><b>Assets</b><small>Kelola proyek dan hasil</small></div>
+  <div class="tile" onclick="guardCreate()"><div class="ico">✍️</div><b>Text to Video</b><small>Kirim prompt ke antrean render</small></div>
+  <div class="tile" onclick="show('image')"><div class="ico">🖼️</div><b>Image to Video</b><small>Menunggu dukungan upload gambar</small></div>
+  <div class="tile" onclick="show('story')"><div class="ico">🎬</div><b>Long Video Studio</b><small>Rencanakan proyek video panjang</small></div>
+  <div class="tile" onclick="show('assets')"><div class="ico">📁</div><b>Assets</b><small>Status dan hasil render</small></div>
  </div></div>
- <div class="section"><h2>Alur pembuatan</h2><div class="notice">① Tulis ide cerita → ② Pecah menjadi adegan → ③ Hasilkan klip dengan layanan AI → ④ Gabungkan klip dan audio → ⑤ Export MP4.</div></div>
- <div class="section"><div class="notice">ℹ️ <b>Versi prototipe.</b> Fitur antarmuka sudah tersedia. Pembuatan video sungguhan memerlukan backend server dan API model AI yang belum dihubungkan.</div></div>
+ <div class="section"><h2>Status layanan</h2><div class="notice" id="healthStatus">Memeriksa koneksi Worker…</div></div>
 </section>
-<section id="create" class="page"><div class="section"><button class="back" onclick="show('home')">← Kembali</button><h2>Text to Video</h2><p class="muted">Jelaskan adegan yang ingin Anda buat.</p><div class="field"><label>Prompt video</label><textarea id="prompt" placeholder="Contoh: Seekor naga terbang di atas kota futuristik saat matahari terbenam, sinematik..."></textarea></div><div class="field"><label>Gaya visual</label><div class="chips"><button class="chip sel" onclick="pick(this)">Realistis</button><button class="chip" onclick="pick(this)">3D Cartoon</button><button class="chip" onclick="pick(this)">Anime</button><button class="chip" onclick="pick(this)">Sinematik</button></div></div><div class="field"><label>Rasio video</label><div class="chips"><button class="chip sel" onclick="pick(this)">9:16</button><button class="chip" onclick="pick(this)">16:9</button><button class="chip" onclick="pick(this)">1:1</button></div></div><div class="field"><label>URL video referensi (opsional)</label><input id="sourceUrl" type="url" placeholder="https://..."></div><p class="muted" id="jobStatus">Siap membuat video.</p><button class="cta full" onclick="createVideo25AI()">Generate Video</button><p class="muted">Pekerjaan dikirim ke antrean 25AI untuk diproses oleh Google Colab.</p></div></section>
-<section id="image" class="page"><div class="section"><button class="back" onclick="show('home')">← Kembali</button><h2>Image to Video</h2><p class="muted">Pilih gambar sebagai referensi gerakan video.</p><div class="field"><label>Gambar referensi</label><input type="file" accept="image/*" id="imageFile" onchange="document.getElementById('fileLabel').innerText=this.files[0]?.name||'Belum ada gambar'"></div><div class="notice" id="fileLabel">Belum ada gambar dipilih.</div><div class="field"><label>Deskripsi gerakan</label><textarea placeholder="Jelaskan bagaimana objek bergerak..."></textarea></div><button class="cta full" onclick="demo('Image to Video')">Buat Klip</button></div></section>
-<section id="story" class="page"><div class="section"><button class="back" onclick="show('home')">← Kembali</button><h2>Long Video Studio</h2><p class="muted">Rancang video panjang dari kumpulan klip pendek.</p><div class="field"><label>Judul proyek</label><input id="storyTitle" placeholder="Contoh: Petualangan di Hutan Ajaib"></div><div class="field"><label>Target durasi</label><select id="duration"><option>5 menit</option><option>10 menit</option><option>20 menit</option><option>30 menit</option><option selected>60 menit</option></select></div><div class="field"><label>Ringkasan cerita</label><textarea placeholder="Tuliskan alur cerita dari awal hingga akhir..."></textarea></div><div class="notice">Sistem final akan membagi naskah menjadi adegan, membuat klip per adegan, lalu menyatukannya menggunakan pemrosesan video. Durasi dan jumlah klip bergantung pada model AI, biaya, serta kapasitas server.</div><button class="cta full" onclick="demo('Long Video Studio')">Buat Rencana Proyek</button></div></section>
-<section id="assets" class="page"><div class="section"><h2>Assets</h2><div class="notice">Belum ada proyek. Hasil video akan muncul di sini setelah backend dan penyimpanan cloud diaktifkan.</div></div></section>
-
-<section id="profile" class="page">
-<div class="section">
-<h2>Akun 25AI</h2>
-<div class="field">
-<label>Username</label>
-<input id="authUsername" autocomplete="username" placeholder="Username">
-</div>
-<div class="field">
-<label>Password</label>
-<input id="authPassword" type="password" autocomplete="current-password" placeholder="Password">
-</div>
-<button class="cta full" onclick="login25AI()">Login</button>
-<div class="bar"></div>
-<h3>Daftar akun baru</h3>
-<div class="field">
-<label>Kode undangan</label>
-<input id="inviteCode" autocomplete="off" placeholder="Masukkan kode undangan">
-</div>
-<button class="cta full" onclick="register25AI()">Daftar</button>
-<p id="authStatus" class="notice">Silakan login atau daftar menggunakan kode undangan.</p>
-<button class="back" onclick="logout25AI()">Keluar dari akun</button>
-</div>
-</section>
-
+<section id="create" class="page"><div class="section"><button class="back" onclick="show('home')">← Kembali</button><h2>Text to Video</h2><p class="muted">Masukkan prompt. Pekerjaan akan masuk ke antrean Google Colab.</p>
+ <div class="field"><label>Prompt video</label><textarea id="prompt" maxlength="5000" placeholder="Contoh: Seekor naga terbang di atas kota futuristik saat matahari terbenam, sinematik..."></textarea></div>
+ <div class="field"><label>Gaya visual</label><div class="chips" id="styles"><button class="chip sel" onclick="pick(this)">Realistis</button><button class="chip" onclick="pick(this)">3D Cartoon</button><button class="chip" onclick="pick(this)">Anime</button><button class="chip" onclick="pick(this)">Sinematik</button></div></div>
+ <div class="field"><label>Rasio video</label><div class="chips" id="ratios"><button class="chip sel" onclick="pick(this)">9:16</button><button class="chip" onclick="pick(this)">16:9</button><button class="chip" onclick="pick(this)">1:1</button></div></div>
+ <button class="cta full" id="generateButton" onclick="createJob()">Kirim ke antrean render</button><p class="muted">Anda harus login terlebih dahulu. Render diproses oleh Colab yang terhubung ke Worker.</p><div id="createMessage" class="notice hidden"></div>
+ </div></section>
+<section id="image" class="page"><div class="section"><button class="back" onclick="show('home')">← Kembali</button><h2>Image to Video</h2><div class="notice">Fitur ini belum dapat mengirim file gambar. Backend Worker saat ini menerima prompt teks untuk pekerjaan video. Gunakan Text to Video sampai endpoint upload gambar tersedia.</div><button class="cta full" onclick="guardCreate()">Gunakan Text to Video</button></div></section>
+<section id="story" class="page"><div class="section"><button class="back" onclick="show('home')">← Kembali</button><h2>Long Video Studio</h2><p class="muted">Saat ini backend menerima satu prompt per pekerjaan. Durasi panjang belum otomatis dipecah menjadi beberapa adegan.</p><div class="field"><label>Judul proyek</label><input id="storyTitle" maxlength="100" placeholder="Contoh: Petualangan di Hutan Ajaib"></div><div class="field"><label>Target durasi</label><select id="duration"><option>5 menit</option><option>10 menit</option><option>20 menit</option><option>30 menit</option><option selected>60 menit</option></select></div><div class="field"><label>Ringkasan cerita</label><textarea id="storyPrompt" maxlength="4500" placeholder="Tuliskan alur cerita dari awal hingga akhir..."></textarea></div><button class="cta full" onclick="createStoryJob()">Kirim konsep proyek</button><div id="storyMessage" class="notice hidden"></div></div></section>
+<section id="assets" class="page"><div class="section"><h2>Pekerjaan saya</h2><p class="muted">Status diperbarui dari backend. Hasil video muncul setelah Colab menyelesaikan render.</p><div id="jobsList"><div class="notice">Belum ada pekerjaan yang dimuat.</div></div><button class="secondary full" onclick="loadJobs()">Muat ulang pekerjaan</button></div></section>
+<section id="profile" class="page"><div class="section"><h2>Akun 25AI</h2>
+ <div id="guestPanel" class="card"><h3>Masuk</h3><div class="field"><label>Username</label><input id="loginUsername" autocomplete="username" maxlength="30" placeholder="Username"></div><div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="Password"></div><button class="cta full" onclick="login()">Login</button><div class="bar"></div><h3>Daftar dengan kode undangan</h3><div class="field"><label>Kode undangan</label><input id="inviteCode" autocomplete="off" placeholder="Kode undangan"></div><div class="field"><label>Username baru</label><input id="registerUsername" autocomplete="username" maxlength="30" placeholder="3–30 karakter: huruf, angka, underscore"></div><div class="field"><label>Email (opsional)</label><input id="registerEmail" type="email" autocomplete="email" placeholder="email@contoh.com"></div><div class="field"><label>Password baru</label><input id="registerPassword" type="password" autocomplete="new-password" maxlength="128" placeholder="Minimal 10 karakter"></div><button class="secondary full" onclick="register()">Daftar akun</button><p class="muted">Pendaftaran memerlukan kode undangan yang dibuat oleh admin.</p><div id="authMessage" class="notice hidden"></div></div>
+ <div id="userPanel" class="card hidden"><h3 id="userName">Akun</h3><p class="muted" id="userRole"></p><button class="secondary full" onclick="loadJobs();show('assets')">Lihat pekerjaan saya</button><button class="secondary danger full" onclick="logout()">Keluar</button></div>
+ </div></section>
 </main>
-<nav class="nav"><button class="active" data-page="home" onclick="show('home',this)"><strong>⌂</strong>Home</button><button data-page="create" onclick="show('create',this)"><strong>＋</strong>Create</button><button data-page="story" onclick="show('story',this)"><strong>▣</strong>Studio</button><button data-page="assets" onclick="show('assets',this)"><strong>▱</strong>Assets</button><button data-page="profile" onclick="show('profile',this)"><strong>◉</strong>Profile</button></nav>
+<nav class="nav"><button class="active" data-page="home" onclick="show('home',this)"><strong>⌂</strong>Home</button><button data-page="create" onclick="guardCreate()"><strong>＋</strong>Create</button><button data-page="story" onclick="show('story',this)"><strong>▣</strong>Studio</button><button data-page="assets" onclick="show('assets',this)"><strong>▱</strong>Assets</button><button data-page="profile" onclick="show('profile',this)"><strong>◉</strong>Profile</button></nav>
 <script>
-function show(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));let b=btn||document.querySelector('.nav button[data-page="'+id+'"]');if(b)b.classList.add('active');window.scrollTo(0,0)}
-function pick(el){el.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));el.classList.add('sel')}
-
+"use strict";
 const API_BASE = "https://25ai2026.antonmartin702.workers.dev";
 const TOKEN_KEY = "25ai_session_token";
+let sessionToken = "";
+let currentUser = null;
+let polling = {};
 
-function authMessage(message) {
-  document.getElementById("authStatus").textContent = message;
+function show(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ const page=document.getElementById(id); if(page) page.classList.add("active");
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ const b=btn||document.querySelector('.nav button[data-page="'+id+'"]'); if(b)b.classList.add("active");
+ window.scrollTo(0,0);
 }
-
-async function login25AI() {
-  const username = document.getElementById("authUsername").value.trim();
-  const password = document.getElementById("authPassword").value;
-
-  if (!username || !password) {
-    authMessage("Masukkan username dan password.");
-    return;
-  }
-
-  try {
-    authMessage("Menghubungkan ke server...");
-    const response = await fetch(API_BASE + "/api/auth/login", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({username, password})
-    });
-    const data = await response.json();
-
-    if (!response.ok || !data.success || !data.token) {
-      throw new Error(data.message || "Login gagal.");
-    }
-
-    localStorage.setItem(TOKEN_KEY, data.token);
-    document.querySelector(".pill").textContent =
-      "Akun • " + (data.user?.username || username);
-    authMessage("Login berhasil. Akun 25AI sudah terhubung.");
-  } catch (error) {
-    authMessage(error.message || "Tidak dapat menghubungi server.");
-  }
+function pick(el){el.parentElement.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel"));el.classList.add("sel")}
+function message(id,text,isError=false){const el=document.getElementById(id);if(!el)return;el.textContent=text;el.classList.remove("hidden");el.style.borderColor=isError?"#c66":"#AFC8B5"}
+function clearMessage(id){const el=document.getElementById(id);if(el)el.classList.add("hidden")}
+function authHeaders(){return sessionToken?{"Authorization":"Bearer "+sessionToken}:{}}
+async function api(path,options={}){
+ const headers={"Content-Type":"application/json",...authHeaders(),...(options.headers||{})};
+ const response=await fetch(API_BASE+path,{...options,headers});
+ let data={};try{data=await response.json()}catch(e){throw new Error("Respons server bukan JSON (HTTP "+response.status+")")}
+ if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+ return data;
 }
-
-async function register25AI() {
-  const username = document.getElementById("authUsername").value.trim();
-  const password = document.getElementById("authPassword").value;
-  const invitation_code = document.getElementById("inviteCode").value.trim();
-
-  if (!username || !password || !invitation_code) {
-    authMessage("Isi username, password, dan kode undangan.");
-    return;
-  }
-
-  try {
-    authMessage("Mengirim pendaftaran...");
-    const response = await fetch(API_BASE + "/api/auth/register", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({username, password, invitation_code})
-    });
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(data.message || "Pendaftaran gagal.");
-    }
-
-    authMessage("Pendaftaran berhasil. Silakan login.");
-  } catch (error) {
-    authMessage(error.message || "Tidak dapat menghubungi server.");
-  }
+function saveSession(token){sessionToken=token;try{localStorage.setItem(TOKEN_KEY,token)}catch(e){}}
+function clearSession(){sessionToken="";currentUser=null;try{localStorage.removeItem(TOKEN_KEY)}catch(e){};renderAccount()}
+function renderAccount(){
+ const logged=!!currentUser;
+ document.getElementById("accountButton").textContent=logged?("Akun • "+currentUser.username):"Akun • Guest";
+ document.getElementById("guestPanel").classList.toggle("hidden",logged);
+ document.getElementById("userPanel").classList.toggle("hidden",!logged);
+ if(logged){document.getElementById("userName").textContent=currentUser.username;document.getElementById("userRole").textContent="Peran: "+currentUser.role+" • Status: "+currentUser.status}
 }
-
-async function logout25AI() {
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (token) {
-    try {
-      await fetch(API_BASE + "/api/auth/logout", {
-        method: "POST",
-        headers: {"Authorization": "Bearer " + token}
-      });
-    } catch (_) {}
-  }
-  localStorage.removeItem(TOKEN_KEY);
-  document.querySelector(".pill").textContent = "Akun • Guest";
-  authMessage("Anda sudah keluar dari akun.");
+async function login(){
+ clearMessage("authMessage");
+ const username=document.getElementById("loginUsername").value.trim();
+ const password=document.getElementById("loginPassword").value;
+ if(!username||!password){message("authMessage","Isi username dan password.",true);return}
+ try{const d=await api("/api/auth/login",{method:"POST",body:JSON.stringify({username,password}),headers:{}});if(!d.token)throw new Error("Token sesi tidak diterima");saveSession(d.token);currentUser=d.user;renderAccount();message("authMessage","Login berhasil.");await loadJobs();show("home")}
+ catch(e){message("authMessage",e.message,true)}
 }
-
-async function restoreSession25AI() {
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (!token) return;
-
-  try {
-    const response = await fetch(API_BASE + "/api/auth/me", {
-      headers: {"Authorization": "Bearer " + token}
-    });
-    const data = await response.json();
-
-    if (!response.ok || !data.success || !data.user) {
-      localStorage.removeItem(TOKEN_KEY);
-      document.querySelector(".pill").textContent = "Akun • Guest";
-      return;
-    }
-
-    document.querySelector(".pill").textContent =
-      "Akun • " + data.user.username;
-  } catch (_) {
-    authMessage("Server belum dapat dihubungi. Sesi lokal dipertahankan.");
-  }
+async function register(){
+ clearMessage("authMessage");
+ const invitation_code=document.getElementById("inviteCode").value.trim();
+ const username=document.getElementById("registerUsername").value.trim();
+ const email=document.getElementById("registerEmail").value.trim();
+ const password=document.getElementById("registerPassword").value;
+ if(!invitation_code||!username||!password){message("authMessage","Kode undangan, username, dan password wajib diisi.",true);return}
+ if(password.length<10){message("authMessage","Password minimal 10 karakter.",true);return}
+ try{await api("/api/auth/register",{method:"POST",body:JSON.stringify({invitation_code,username,email,password}),headers:{}});message("authMessage","Pendaftaran berhasil. Silakan login.");document.getElementById("loginUsername").value=username;document.getElementById("loginPassword").value="";document.getElementById("registerPassword").value=""}
+ catch(e){message("authMessage",e.message,true)}
 }
-
-async function pollJob25AI(jobId, token) {
-  const statusEl = document.getElementById("jobStatus");
-  let resultBox = document.getElementById("videoResult");
-
-  if (!resultBox) {
-    resultBox = document.createElement("div");
-    resultBox.id = "videoResult";
-    statusEl.insertAdjacentElement("afterend", resultBox);
-  }
-
-  resultBox.replaceChildren();
-
-  let networkErrors = 0;
-
-  for (let attempt = 0; attempt < 720; attempt++) {
-    if (attempt > 0) {
-      await new Promise(resolve => setTimeout(resolve, 5000));
-    }
-
-    try {
-      const response = await fetch(
-        API_BASE + "/api/jobs/" + encodeURIComponent(jobId),
-        { headers: { "Authorization": "Bearer " + token } }
-      );
-
-      const data = await response.json();
-
-      if (response.status === 401) {
-        localStorage.removeItem(TOKEN_KEY);
-        document.querySelector(".pill").textContent = "Akun • Guest";
-        throw new Error("Sesi berakhir. Silakan login kembali.");
-      }
-
-      if (!response.ok || !data.success || !data.job) {
-        throw new Error(data.error || "Gagal memeriksa status pekerjaan.");
-      }
-
-      networkErrors = 0;
-      const job = data.job;
-
-      if (job.status === "queued") {
-        statusEl.textContent = "Menunggu giliran Google Colab... ID: " + jobId;
-      } else if (job.status === "processing") {
-        statusEl.textContent = "Google Colab sedang merender video... ID: " + jobId;
-      } else if (job.status === "completed") {
-        if (!job.result_url || !job.result_url.startsWith("https://")) {
-          throw new Error("Render selesai, tetapi URL video tidak valid.");
-        }
-
-        statusEl.textContent = "Video berhasil dibuat! ID: " + jobId;
-
-        const heading = document.createElement("h3");
-        heading.textContent = "Hasil Video 25AI";
-
-        const video = document.createElement("video");
-        video.controls = true;
-        video.playsInline = true;
-        video.preload = "metadata";
-        video.src = job.result_url;
-        video.style.width = "100%";
-        video.style.borderRadius = "12px";
-
-        const link = document.createElement("a");
-        link.href = job.result_url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Buka video";
-        link.style.display = "block";
-        link.style.marginTop = "10px";
-
-        resultBox.append(heading, video, link);
-        return;
-      } else if (job.status === "failed") {
-        statusEl.textContent = "Render gagal: " +
-          (job.error || "Kesalahan tidak diketahui.");
-        return;
-      } else {
-        throw new Error("Status pekerjaan tidak dikenal: " + job.status);
-      }
-    } catch (error) {
-      if (error.message && error.message.includes("Sesi berakhir")) {
-        statusEl.textContent = error.message;
-        return;
-      }
-
-      networkErrors++;
-
-      if (networkErrors >= 5) {
-        statusEl.textContent =
-          "Koneksi bermasalah. Pemantauan dihentikan. ID: " + jobId;
-        return;
-      }
-
-      statusEl.textContent =
-        "Koneksi terganggu. Mencoba kembali (" +
-        networkErrors + "/5)... ID: " + jobId;
-    }
-  }
-
-  statusEl.textContent = "Waktu pemantauan habis. ID pekerjaan: " + jobId;
+async function logout(){
+ try{if(sessionToken)await api("/api/auth/logout",{method:"POST",body:"{}"})}catch(e){}
+ clearSession();show("profile");message("authMessage","Anda sudah keluar.")
 }
-
-async function createVideo25AI() {
-  const token = localStorage.getItem(TOKEN_KEY);
-  const promptEl = document.getElementById("prompt");
-  const statusEl = document.getElementById("jobStatus");
-
-  if (!token) {
-    statusEl.textContent = "Silakan login terlebih dahulu.";
-    return;
-  }
-
-  const prompt = promptEl.value.trim();
-  if (!prompt) {
-    statusEl.textContent = "Tuliskan prompt video terlebih dahulu.";
-    return;
-  }
-
-  const section = document.getElementById("create");
-  const chipGroups = section.querySelectorAll(".chips");
-  const style = chipGroups[0]?.querySelector(".chip.sel")?.textContent.trim() || "Realistis";
-  const ratio = chipGroups[1]?.querySelector(".chip.sel")?.textContent.trim() || "9:16";
-  const source_url = document.getElementById("sourceUrl").value.trim();
-  const fullPrompt = prompt + "\nGaya visual: " + style + "\nRasio video: " + ratio;
-
-  statusEl.textContent = "Mengirim pekerjaan ke antrean 25AI...";
-
-  try {
-    const response = await fetch(API_BASE + "/api/jobs", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + token
-      },
-      body: JSON.stringify({
-        prompt: fullPrompt,
-        type: "video",
-        source_url
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success || !data.id) {
-      if (response.status === 401) {
-        localStorage.removeItem(TOKEN_KEY);
-        document.querySelector(".pill").textContent = "Akun • Guest";
-      }
-      throw new Error(data.error || data.message || "Gagal membuat job.");
-    }
-
-    statusEl.textContent = "Job masuk antrean! ID: " + data.id;
-    pollJob25AI(data.id, token);
-  } catch (error) {
-    statusEl.textContent = error.message || "Koneksi server gagal.";
-  }
+async function restoreSession(){
+ try{sessionToken=localStorage.getItem(TOKEN_KEY)||""}catch(e){sessionToken=""}
+ if(!sessionToken){renderAccount();return}
+ try{const d=await api("/api/auth/me");currentUser=d.user;renderAccount();await loadJobs()}
+ catch(e){clearSession()}
 }
-function demo(feature){alert(feature+' sudah tersedia sebagai rancangan antarmuka. Untuk menghasilkan video sungguhan, tahap berikutnya adalah menghubungkan backend 25AI ke API AI video.');}
-restoreSession25AI();
-</script></body></html>
+function guardCreate(){if(!currentUser){show("profile");message("authMessage","Login terlebih dahulu untuk membuat video.");return}show("create")}
+async function createJob(){
+ clearMessage("createMessage");
+ if(!currentUser){guardCreate();return}
+ const raw=document.getElementById("prompt").value.trim();
+ if(!raw){message("createMessage","Prompt video wajib diisi.",true);return}
+ const style=document.querySelector("#styles .chip.sel")?.textContent||"Realistis";
+ const ratio=document.querySelector("#ratios .chip.sel")?.textContent||"9:16";
+ const prompt=raw+"\n\nGaya visual: "+style+". Rasio: "+ratio+".";
+ const btn=document.getElementById("generateButton");btn.disabled=true;btn.textContent="Mengirim…";
+ try{
+  const d=await api("/api/jobs",{method:"POST",body:JSON.stringify({type:"video",prompt})});
+  if(!d.id)throw new Error("Server tidak mengembalikan ID pekerjaan");
+  message("createMessage","Pekerjaan masuk antrean. ID: "+d.id+" • Status: "+(d.status||"queued"));
+  document.getElementById("prompt").value="";
+  await loadJobs();watchJob(d.id);show("assets");
+ }catch(e){message("createMessage",e.message,true)}
+ finally{btn.disabled=false;btn.textContent="Kirim ke antrean render"}
+}
+async function createStoryJob(){
+ if(!currentUser){guardCreate();return}
+ clearMessage("storyMessage");
+ const title=document.getElementById("storyTitle").value.trim();
+ const duration=document.getElementById("duration").value;
+ const story=document.getElementById("storyPrompt").value.trim();
+ if(!title||!story){message("storyMessage","Judul dan ringkasan cerita wajib diisi.",true);return}
+ const prompt="Judul proyek: "+title+"\nTarget durasi: "+duration+"\nRingkasan cerita: "+story;
+ try{const d=await api("/api/jobs",{method:"POST",body:JSON.stringify({type:"video",prompt})});message("storyMessage","Konsep dikirim sebagai satu pekerjaan video. ID: "+d.id+". Pemecahan otomatis menjadi banyak adegan belum tersedia.");await loadJobs();if(d.id)watchJob(d.id);show("assets")}
+ catch(e){message("storyMessage",e.message,true)}
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function statusLabel(s){return ({queued:"Menunggu antrean",processing:"Sedang dirender",completed:"Selesai",failed:"Gagal"})[s]||s||"Tidak diketahui"}
+function renderJobs(jobs){
+ const root=document.getElementById("jobsList");
+ if(!jobs.length){root.innerHTML='<div class="notice">Belum ada pekerjaan. Buat video dari menu Create.</div>';return}
+ root.innerHTML=jobs.map(j=>{
+  const result=j.status==="completed"&&j.result_url?'<p><a href="'+escapeHtml(j.result_url)+'" target="_blank" rel="noopener">Buka hasil MP4</a></p><video class="video" controls playsinline src="'+escapeHtml(j.result_url)+'"></video>':"";
+  const err=j.status==="failed"&&j.error?'<p class="muted">Keterangan: '+escapeHtml(j.error)+'</p>':"";
+  return '<div class="card"><div class="row"><b>Video</b><span class="status">'+escapeHtml(statusLabel(j.status))+'</span></div><p class="muted">'+escapeHtml((j.prompt||"").slice(0,220))+'</p><small class="muted">ID: '+escapeHtml(j.id)+'</small>'+result+err+'</div>'
+ }).join("");
+}
+async function loadJobs(){
+ if(!currentUser)return;
+ try{
+  // API tidak menyediakan daftar semua job; ambil ID yang disimpan lokal dan periksa status satu per satu.
+  let ids=[];try{ids=JSON.parse(localStorage.getItem("25ai_job_ids")||"[]")}catch(e){}
+  const jobs=[];
+  for(const id of ids.slice(-30).reverse()){try{const d=await api("/api/jobs/"+encodeURIComponent(id));if(d.job)jobs.push(d.job)}catch(e){}}
+  renderJobs(jobs);
+  jobs.filter(j=>["queued","processing"].includes(j.status)).forEach(j=>watchJob(j.id));
+ }catch(e){document.getElementById("jobsList").innerHTML='<div class="notice">Gagal memuat status pekerjaan: '+escapeHtml(e.message)+'</div>'}
+}
+function rememberJob(id){try{let a=JSON.parse(localStorage.getItem("25ai_job_ids")||"[]");a=a.filter(x=>x!==id);a.push(id);localStorage.setItem("25ai_job_ids",JSON.stringify(a.slice(-50)))}catch(e){}}
+async function watchJob(id){
+ if(polling[id])return;polling[id]=true;rememberJob(id);
+ const poll=async()=>{
+  try{const d=await api("/api/jobs/"+encodeURIComponent(id));const j=d.job;if(j){await loadJobs();if(["completed","failed"].includes(j.status)){delete polling[id];return}}
+  }catch(e){delete polling[id];return}
+  setTimeout(poll,7000);
+ };
+ setTimeout(poll,5000);
+}
+async function checkHealth(){
+ const el=document.getElementById("healthStatus");
+ try{const r=await fetch(API_BASE+"/api/health");const d=await r.json();el.textContent=r.ok&&d.status==="online"?"Worker online • Database: "+(d.database||"tersambung"):"Worker merespons, status perlu diperiksa."}
+ catch(e){el.textContent="Worker tidak dapat dijangkau dari aplikasi: "+e.message}
+}
+window.addEventListener("load",async()=>{await restoreSession();checkHealth()});
+</script>
+</body></html>
