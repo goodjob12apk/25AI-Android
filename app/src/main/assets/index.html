@@ -50,6 +50,21 @@
 <section id="profile" class="page"><div class="section"><h2>Akun 25AI</h2>
  <div id="guestPanel" class="card"><h3>Masuk</h3><div class="field"><label>Username</label><input id="loginUsername" autocomplete="username" maxlength="30" placeholder="Username"></div><div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="Password"></div><button class="cta full" onclick="login()">Login</button><div class="bar"></div><h3>Daftar dengan kode undangan</h3><div class="field"><label>Kode undangan</label><input id="inviteCode" autocomplete="off" placeholder="Kode undangan"></div><div class="field"><label>Username baru</label><input id="registerUsername" autocomplete="username" maxlength="30" placeholder="3–30 karakter: huruf, angka, underscore"></div><div class="field"><label>Email (opsional)</label><input id="registerEmail" type="email" autocomplete="email" placeholder="email@contoh.com"></div><div class="field"><label>Password baru</label><input id="registerPassword" type="password" autocomplete="new-password" maxlength="128" placeholder="Minimal 10 karakter"></div><button class="secondary full" onclick="register()">Daftar akun</button><p class="muted">Pendaftaran memerlukan kode undangan yang dibuat oleh admin.</p><div id="authMessage" class="notice hidden"></div></div>
  <div id="userPanel" class="card hidden"><h3 id="userName">Akun</h3><p class="muted" id="userRole"></p><button class="secondary full" onclick="loadJobs();show('assets')">Lihat pekerjaan saya</button><button class="secondary danger full" onclick="logout()">Keluar</button></div>
+ <div id="adminPanel" class="card hidden">
+  <h3>Panel Admin 25AI</h3>
+  <p class="muted">Buat kode undangan dan kelola status akun pengguna.</p>
+  <h4>Buat kode undangan</h4>
+  <div class="field"><label>Batas penggunaan kode</label><input id="inviteMaxUses" type="number" min="1" max="100" value="1"></div>
+  <div class="field"><label>Masa berlaku kode</label><div class="row"><input id="inviteValidity" type="number" min="1" value="30"><select id="inviteValidityUnit"><option value="day">Hari</option><option value="hour">Jam</option><option value="minute">Menit</option><option value="week">Minggu</option><option value="month">Bulan</option><option value="year">Tahun</option></select></div></div>
+  <div class="field"><label>Masa akses akun setelah daftar</label><div class="row"><input id="inviteAccess" type="number" min="1" value="30"><select id="inviteAccessUnit"><option value="day">Hari</option><option value="hour">Jam</option><option value="minute">Menit</option><option value="week">Minggu</option><option value="month">Bulan</option><option value="year">Tahun</option></select></div></div>
+  <button class="cta full" id="createInviteButton" onclick="createInvitation()">Buat kode undangan</button>
+  <div id="inviteResult" class="notice hidden"></div>
+  <div class="bar"></div>
+  <h4>Daftar pengguna</h4>
+  <button class="secondary full" onclick="loadAdminUsers()">Muat daftar pengguna</button>
+  <div id="adminUsersList"><p class="muted">Tekan tombol untuk memuat daftar pengguna.</p></div>
+  <div id="adminMessage" class="notice hidden"></div>
+ </div>
  </div></section>
 </main>
 <nav class="nav"><button class="active" data-page="home" onclick="show('home',this)"><strong>⌂</strong>Home</button><button data-page="create" onclick="guardCreate()"><strong>＋</strong>Create</button><button data-page="story" onclick="show('story',this)"><strong>▣</strong>Studio</button><button data-page="assets" onclick="show('assets',this)"><strong>▱</strong>Assets</button><button data-page="profile" onclick="show('profile',this)"><strong>◉</strong>Profile</button></nav>
@@ -83,11 +98,80 @@ function saveSession(token){sessionToken=token;try{localStorage.setItem(TOKEN_KE
 function clearSession(){sessionToken="";currentUser=null;try{localStorage.removeItem(TOKEN_KEY)}catch(e){};renderAccount()}
 function renderAccount(){
  const logged=!!currentUser;
+ const isAdmin=logged&&currentUser.role==="admin";
  document.getElementById("accountButton").textContent=logged?("Akun • "+currentUser.username):"Akun • Guest";
  document.getElementById("guestPanel").classList.toggle("hidden",logged);
  document.getElementById("userPanel").classList.toggle("hidden",!logged);
- if(logged){document.getElementById("userName").textContent=currentUser.username;document.getElementById("userRole").textContent="Peran: "+currentUser.role+" • Status: "+currentUser.status}
+ document.getElementById("adminPanel").classList.toggle("hidden",!isAdmin);
+ if(logged){
+  document.getElementById("userName").textContent=currentUser.username;
+  document.getElementById("userRole").textContent="Peran: "+currentUser.role+" • Status: "+currentUser.status;
+ }
 }
+
+async function createInvitation(){
+ clearMessage("adminMessage");
+ const btn=document.getElementById("createInviteButton");
+ const payload={
+  max_uses:Number(document.getElementById("inviteMaxUses").value),
+  validity_value:Number(document.getElementById("inviteValidity").value),
+  validity_unit:document.getElementById("inviteValidityUnit").value,
+  access_duration_value:Number(document.getElementById("inviteAccess").value),
+  access_duration_unit:document.getElementById("inviteAccessUnit").value
+ };
+ if(!Number.isInteger(payload.max_uses)||payload.max_uses<1||payload.max_uses>100||
+    !Number.isInteger(payload.validity_value)||payload.validity_value<1||
+    !Number.isInteger(payload.access_duration_value)||payload.access_duration_value<1){
+  message("adminMessage","Periksa jumlah penggunaan dan durasi. Nilai minimal 1.",true);
+  return;
+ }
+ btn.disabled=true;btn.textContent="Membuat kode…";
+ try{
+  const d=await api("/api/admin/invitations",{method:"POST",body:JSON.stringify(payload)});
+  if(!d.invitation_code)throw new Error("Kode undangan tidak diterima dari server.");
+  const result=document.getElementById("inviteResult");
+  result.innerHTML='<b>Kode undangan berhasil dibuat</b><div class="field"><input id="generatedInviteCode" readonly></div><button class="secondary full" onclick="copyInvitationCode()">Salin kode undangan</button><p class="muted">Kode hanya ditampilkan sekarang. Simpan dengan aman. Masa berlaku: '+escapeHtml(d.expires_at||"-")+'</p>';
+  document.getElementById("generatedInviteCode").value=d.invitation_code;
+  result.classList.remove("hidden");
+ }catch(e){message("adminMessage",e.message,true)}
+ finally{btn.disabled=false;btn.textContent="Buat kode undangan"}
+}
+function copyInvitationCode(){
+ const field=document.getElementById("generatedInviteCode");
+ if(!field)return;
+ field.focus();field.select();
+ let copied=false;
+ try{copied=document.execCommand("copy")}catch(e){}
+ if(copied){message("adminMessage","Kode undangan disalin. Simpan di tempat aman.");return}
+ message("adminMessage","Kode belum dapat disalin otomatis. Pilih dan salin kode yang tampil.",true);
+}
+async function loadAdminUsers(){
+ const root=document.getElementById("adminUsersList");
+ if(!currentUser||currentUser.role!=="admin")return;
+ root.textContent="Memuat pengguna…";
+ try{
+  const d=await api("/api/admin/users");
+  const users=Array.isArray(d.users)?d.users:[];
+  if(!users.length){root.innerHTML='<p class="muted">Belum ada pengguna.</p>';return}
+  root.innerHTML=users.map(u=>{
+   const protectedAccount=u.role==="admin"||u.id===currentUser.id;
+   const next=u.status==="active"?"disabled":"active";
+   const action=u.status==="active"?"Nonaktifkan":"Aktifkan";
+   const button=protectedAccount?"":'<button class="secondary full" onclick="setUserStatus(\''+escapeHtml(u.id)+'\',\''+next+'\')">'+action+'</button>';
+   return '<div class="card"><b>'+escapeHtml(u.username)+'</b><p class="muted">'+escapeHtml(u.email||"Tanpa email")+'</p><p class="muted">Peran: '+escapeHtml(u.role)+' • Status: '+escapeHtml(u.status)+'</p><p class="muted">Akses berakhir: '+escapeHtml(u.access_expires_at||"-")+'</p>'+button+'</div>';
+  }).join("");
+ }catch(e){root.textContent="Gagal memuat pengguna: "+e.message}
+}
+async function setUserStatus(id,status){
+ if(!currentUser||currentUser.role!=="admin")return;
+ if(!confirm(status==="disabled"?"Nonaktifkan akun pengguna ini?":"Aktifkan kembali akun pengguna ini?"))return;
+ try{
+  await api("/api/admin/users/"+encodeURIComponent(id)+"/status",{method:"POST",body:JSON.stringify({status})});
+  message("adminMessage","Status akun berhasil diperbarui.");
+  await loadAdminUsers();
+ }catch(e){message("adminMessage",e.message,true)}
+}
+
 async function login(){
  clearMessage("authMessage");
  const username=document.getElementById("loginUsername").value.trim();
