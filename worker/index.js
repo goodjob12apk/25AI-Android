@@ -63,6 +63,12 @@ function bearer(request) {
   return value.startsWith("Bearer ") ? value.slice(7) : "";
 }
 
+
+function modalAuthorized(request, env) {
+  return Boolean(env.MODAL_TOKEN) &&
+    safeEqual(bearer(request), env.MODAL_TOKEN);
+}
+
 function colabAuthorized(request, env) {
   return Boolean(env.COLAB_TOKEN) &&
     safeEqual(bearer(request), env.COLAB_TOKEN);
@@ -100,7 +106,8 @@ async function currentUser(request, env) {
   const tokenHash = await sha256(token);
   return await env.DB.prepare(`
     SELECT u.id, u.username, u.email, u.role, u.status,
-           u.access_expires_at
+           u.access_expires_at, u.plan_type, u.video_quota,
+           u.videos_used, u.daily_usage_date, u.daily_videos_used
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ?
@@ -223,7 +230,8 @@ export default {
 
       const codeHash = await sha256(invite);
       const invitation = await env.DB.prepare(`
-        SELECT id, access_duration_value, access_duration_unit
+        SELECT id, access_duration_value, access_duration_unit,
+               package_type, video_quota
         FROM invitations
         WHERE code_hash = ?
           AND revoked_at IS NULL
@@ -258,8 +266,13 @@ export default {
       try {
         await env.DB.prepare(`
           INSERT INTO users
-            (id, username, email, password_hash, password_salt, role, status, access_expires_at) VALUES (?, ?, ?, ?, ?, 'user', 'active', ?)
-        `).bind(id, username, email, hash, salt, accessExpires).run();
+            (id, username, email, password_hash, password_salt, role, status,
+             access_expires_at, plan_type, video_quota)
+          VALUES (?, ?, ?, ?, ?, 'user', 'active', ?, ?, ?)
+        `).bind(
+          id, username, email, hash, salt, accessExpires,
+          invitation.package_type, invitation.video_quota
+        ).run();
 
         return json({ success: true, message: "Pendaftaran berhasil" }, 201);
       } catch {
@@ -346,7 +359,7 @@ export default {
 
       const result = await env.DB.prepare(`
         SELECT id, username, email, role, status, created_at,
-               access_expires_at
+               access_expires_at, plan_type, video_quota, videos_used
         FROM users ORDER BY created_at DESC
       `).all();
 
@@ -404,13 +417,20 @@ export default {
       const validityUnit = body?.validity_unit ?? "day";
       const accessValue = Number(body?.access_duration_value ?? 30);
       const accessUnit = body?.access_duration_unit ?? "day";
+      const packageType = body?.package_type ?? "premium";
+      const videoQuota = Number(
+        body?.video_quota ?? (packageType === "free" ? 0 : 1000000)
+      );
       const units = ["minute", "hour", "day", "week", "month", "year"];
 
       if (!Number.isInteger(maxUses) || maxUses < 1 || maxUses > 100 ||
           !Number.isInteger(validityValue) || validityValue < 1 ||
           validityValue > 36500 || !units.includes(validityUnit) ||
           !Number.isInteger(accessValue) || accessValue < 1 ||
-          accessValue > 36500 || !units.includes(accessUnit)) {
+          accessValue > 36500 || !units.includes(accessUnit) ||
+          !["free", "premium", "premium_gold"].includes(packageType) ||
+          !Number.isInteger(videoQuota) || videoQuota < 0 ||
+          videoQuota > 1000000) {
         return json({ error: "Durasi atau batas penggunaan tidak valid" }, 400);
       }
 
@@ -422,10 +442,12 @@ export default {
       await env.DB.prepare(`
         INSERT INTO invitations
           (id, code_hash, created_by, max_uses, expires_at,
-           access_duration_value, access_duration_unit)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+           access_duration_value, access_duration_unit,
+           package_type, video_quota)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).bind(
-        id, codeHash, admin.id, maxUses, expires, accessValue, accessUnit
+        id, codeHash, admin.id, maxUses, expires, accessValue, accessUnit,
+        packageType, videoQuota
       ).run();
 
       return json({
@@ -436,6 +458,8 @@ export default {
         validity_unit: validityUnit,
         access_duration_value: accessValue,
         access_duration_unit: accessUnit,
+        package_type: packageType,
+        video_quota: videoQuota,
         expires_at: expires,
         warning: "Kode hanya ditampilkan sekarang. Simpan dengan aman."
       }, 201);
@@ -500,32 +524,321 @@ export default {
       }
 
       const id = crypto.randomUUID();
+      let deviceReservation = null;
+      let accountReservation = false;
+      const isVideo = type === "video";
+      const isAdmin = user.role === "admin";
+
+      const durationSeconds = isVideo
+        ? Number(body?.duration_seconds ?? (user.plan_type === "free" ? 10 : 20))
+        : null;
+
+      const allowedDurations = isAdmin
+        ? [10, 20, 30, 60, 180, 300, 600]
+        : user.plan_type === "free" ? [10]
+        : user.plan_type === "premium" ? [20, 30, 60]
+        : user.plan_type === "premium_gold" ? [20, 30, 60, 180, 300, 600]
+        : [];
+
+      if (isVideo && (!Number.isInteger(durationSeconds) ||
+          !allowedDurations.includes(durationSeconds))) {
+        return json({ error: "Durasi video tidak sesuai dengan paket akun." }, 400);
+      }
+
       try {
+        if (isVideo && !isAdmin && user.plan_type === "free") {
+          const deviceHash = typeof body?.device_hash === "string"
+            ? body.device_hash.trim().toLowerCase() : "";
+
+          if (!/^[a-f0-9]{64}$/.test(deviceHash)) {
+            return json({ error: "Identitas perangkat tidak valid. Gunakan aplikasi 25AI resmi." }, 400);
+          }
+
+          deviceReservation = await env.DB.prepare(`
+            INSERT INTO device_video_usage
+              (device_hash, window_started_at, videos_used, updated_at)
+            VALUES (?, CURRENT_TIMESTAMP, 1, CURRENT_TIMESTAMP)
+            ON CONFLICT(device_hash) DO UPDATE SET
+              videos_used = CASE
+                WHEN datetime(device_video_usage.window_started_at, '+24 hours') <= CURRENT_TIMESTAMP
+                THEN 1
+                ELSE device_video_usage.videos_used + 1
+              END,
+              window_started_at = CASE
+                WHEN datetime(device_video_usage.window_started_at, '+24 hours') <= CURRENT_TIMESTAMP
+                THEN CURRENT_TIMESTAMP
+                ELSE device_video_usage.window_started_at
+              END,
+              updated_at = CURRENT_TIMESTAMP
+            WHERE datetime(device_video_usage.window_started_at, '+24 hours') <= CURRENT_TIMESTAMP
+               OR device_video_usage.videos_used < 6
+            RETURNING window_started_at
+          `).bind(deviceHash).first();
+
+          if (!deviceReservation) {
+            const usage = await env.DB.prepare(`
+              SELECT datetime(window_started_at, '+24 hours') AS resets_at
+              FROM device_video_usage WHERE device_hash = ?
+            `).bind(deviceHash).first();
+
+            return json({
+              error: "Batas Free tercapai: maksimal 6 video per perangkat dalam 24 jam.",
+              resets_at: usage?.resets_at || null
+            }, 429);
+          }
+        } else if (isVideo && !isAdmin) {
+          if (!["premium", "premium_gold"].includes(user.plan_type)) {
+            return json({ error: "Jenis paket akun tidak valid." }, 403);
+          }
+
+          const reserved = await env.DB.prepare(`
+            UPDATE users
+            SET videos_used = videos_used + 1
+            WHERE id = ? AND videos_used < video_quota
+            RETURNING id
+          `).bind(user.id).first();
+
+          if (!reserved) {
+            return json({
+              error: "Kuota video akun Anda sudah habis."
+            }, 429);
+          }
+          accountReservation = true;
+        }
+
         await env.DB.prepare(`
           INSERT INTO jobs
-            (id, type, prompt, status, user_id, source_url)
-          VALUES (?, ?, ?, 'queued', ?, ?)
-        `).bind(id, type, prompt, user.id, sourceUrl || null).run();
+            (id, type, prompt, status, user_id, source_url, duration_seconds)
+          VALUES (?, ?, ?, 'queued', ?, ?, ?)
+        `).bind(id, type, prompt, user.id, sourceUrl || null, durationSeconds).run();
 
         return json({ success: true, id, status: "queued" }, 201);
-      } catch {
+      } catch (error) {
+        if (deviceReservation) {
+          const deviceHash = body.device_hash.trim().toLowerCase();
+          await env.DB.prepare(`
+            UPDATE device_video_usage
+            SET videos_used = MAX(0, videos_used - 1),
+                updated_at = CURRENT_TIMESTAMP
+            WHERE device_hash = ? AND window_started_at = ?
+          `).bind(deviceHash, deviceReservation.window_started_at).run().catch(() => {});
+        }
+
+        if (accountReservation) {
+          await env.DB.prepare(`
+            UPDATE users
+            SET videos_used = MAX(0, videos_used - 1)
+            WHERE id = ?
+          `).bind(user.id).run().catch(() => {});
+        }
+
         return json({ error: "Gagal menyimpan pekerjaan" }, 500);
       }
     }
-
     const statusMatch = path.match(/^\/api\/jobs\/([a-f0-9-]+)$/i);
     if (statusMatch && method === "GET") {
       const user = await currentUser(request, env);
       if (!user) return json({ error: "Login diperlukan" }, 401);
 
       const job = await env.DB.prepare(`
-        SELECT id, type, prompt, source_url, status, result_url, error,
+        SELECT id, type, prompt, source_url, duration_seconds, status, result_url, error,
           created_at, updated_at, claimed_at, completed_at
         FROM jobs WHERE id = ? AND user_id = ?
       `).bind(statusMatch[1], user.id).first();
 
       if (!job) return json({ error: "Pekerjaan tidak ditemukan" }, 404);
       return json({ success: true, job });
+    }
+
+
+    // Modal Engine 5: scheduler dengan lease dan retry.
+    if (path === "/api/modal/next" && method === "GET") {
+      if (!modalAuthorized(request, env)) {
+        return json({ error: "Unauthorized" }, 401);
+      }
+
+      const workerId = url.searchParams.get("worker_id") || "";
+      if (!/^[a-zA-Z0-9._-]{1,80}$/.test(workerId)) {
+        return json({ error: "worker_id tidak valid" }, 400);
+      }
+
+      try {
+        await env.DB.prepare(`
+          UPDATE jobs
+          SET status = 'failed',
+              error = 'Lease kedaluwarsa; batas percobaan tercapai',
+              last_error = 'Lease kedaluwarsa; batas percobaan tercapai',
+              updated_at = CURRENT_TIMESTAMP,
+              worker_id = NULL,
+              lease_token = NULL,
+              lease_expires_at = NULL
+          WHERE status = 'processing'
+            AND lease_expires_at IS NOT NULL
+            AND datetime(lease_expires_at) <= CURRENT_TIMESTAMP
+            AND attempts >= max_attempts
+        `).run();
+
+        const leaseToken = randomToken(32);
+        const job = await env.DB.prepare(`
+          UPDATE jobs
+          SET status = 'processing',
+              worker_id = ?,
+              lease_token = ?,
+              lease_expires_at = datetime('now', '+5 minutes'),
+              heartbeat_at = CURRENT_TIMESTAMP,
+              claimed_at = CURRENT_TIMESTAMP,
+              updated_at = CURRENT_TIMESTAMP,
+              attempts = attempts + 1
+          WHERE id = (
+            SELECT id FROM jobs
+            WHERE attempts < max_attempts
+              AND (
+                status = 'queued'
+                OR (
+                  status = 'processing'
+                  AND lease_expires_at IS NOT NULL
+                  AND datetime(lease_expires_at) <= CURRENT_TIMESTAMP
+                )
+              )
+            ORDER BY created_at ASC
+            LIMIT 1
+          )
+          AND attempts < max_attempts
+          AND (
+            status = 'queued'
+            OR (
+              status = 'processing'
+              AND lease_expires_at IS NOT NULL
+              AND datetime(lease_expires_at) <= CURRENT_TIMESTAMP
+            )
+          )
+          RETURNING id, type, prompt, source_url, duration_seconds,
+                    attempts, max_attempts, lease_token,
+                    lease_expires_at, created_at
+        `).bind(workerId, leaseToken).first();
+
+        return json({ success: true, job: job || null });
+      } catch {
+        return json({ error: "Gagal mengambil antrean Modal" }, 500);
+      }
+    }
+
+    if (path === "/api/modal/heartbeat" && method === "POST") {
+      if (!modalAuthorized(request, env)) {
+        return json({ error: "Unauthorized" }, 401);
+      }
+
+      const body = await readBody(request);
+      if (!body || typeof body.id !== "string" ||
+          typeof body.worker_id !== "string" ||
+          typeof body.lease_token !== "string") {
+        return json({ error: "Data heartbeat tidak lengkap" }, 400);
+      }
+
+      const result = await env.DB.prepare(`
+        UPDATE jobs
+        SET heartbeat_at = CURRENT_TIMESTAMP,
+            lease_expires_at = datetime('now', '+5 minutes'),
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ? AND status = 'processing'
+          AND worker_id = ? AND lease_token = ?
+          AND lease_expires_at IS NOT NULL
+          AND datetime(lease_expires_at) > CURRENT_TIMESTAMP
+      `).bind(body.id, body.worker_id, body.lease_token).run();
+
+      if (!result.meta.changes) {
+        return json({ error: "Lease tidak valid atau sudah kedaluwarsa" }, 409);
+      }
+      return json({ success: true, lease_minutes: 5 });
+    }
+
+    if (path === "/api/modal/complete" && method === "POST") {
+      if (!modalAuthorized(request, env)) {
+        return json({ error: "Unauthorized" }, 401);
+      }
+
+      const body = await readBody(request);
+      if (!body || typeof body.id !== "string" ||
+          typeof body.worker_id !== "string" ||
+          typeof body.lease_token !== "string" ||
+          typeof body.result_url !== "string") {
+        return json({ error: "Data penyelesaian tidak lengkap" }, 400);
+      }
+
+      let resultUrl;
+      try {
+        resultUrl = new URL(body.result_url);
+      } catch {
+        return json({ error: "URL hasil tidak valid" }, 400);
+      }
+      if (resultUrl.protocol !== "https:") {
+        return json({ error: "URL hasil harus HTTPS" }, 400);
+      }
+
+      const result = await env.DB.prepare(`
+        UPDATE jobs
+        SET status = 'completed',
+            result_url = ?,
+            error = NULL,
+            completed_at = CURRENT_TIMESTAMP,
+            updated_at = CURRENT_TIMESTAMP,
+            worker_id = NULL,
+            lease_token = NULL,
+            lease_expires_at = NULL
+        WHERE id = ? AND status = 'processing'
+          AND worker_id = ? AND lease_token = ?
+          AND lease_expires_at IS NOT NULL
+          AND datetime(lease_expires_at) > CURRENT_TIMESTAMP
+      `).bind(
+        body.result_url, body.id, body.worker_id, body.lease_token
+      ).run();
+
+      if (!result.meta.changes) {
+        return json({ error: "Lease tidak cocok; hasil ditolak" }, 409);
+      }
+      return json({ success: true, status: "completed" });
+    }
+
+    if (path === "/api/modal/fail" && method === "POST") {
+      if (!modalAuthorized(request, env)) {
+        return json({ error: "Unauthorized" }, 401);
+      }
+
+      const body = await readBody(request);
+      if (!body || typeof body.id !== "string" ||
+          typeof body.worker_id !== "string" ||
+          typeof body.lease_token !== "string") {
+        return json({ error: "Data kegagalan tidak lengkap" }, 400);
+      }
+
+      const message = typeof body.error === "string"
+        ? body.error.slice(0, 1000) : "Render Engine 5 gagal";
+
+      const result = await env.DB.prepare(`
+        UPDATE jobs
+        SET status = CASE
+              WHEN attempts >= max_attempts THEN 'failed'
+              ELSE 'queued'
+            END,
+            error = ?,
+            last_error = ?,
+            updated_at = CURRENT_TIMESTAMP,
+            worker_id = NULL,
+            lease_token = NULL,
+            lease_expires_at = NULL
+        WHERE id = ? AND status = 'processing'
+          AND worker_id = ? AND lease_token = ?
+          AND lease_expires_at IS NOT NULL
+          AND datetime(lease_expires_at) > CURRENT_TIMESTAMP
+        RETURNING status
+      `).bind(
+        message, message, body.id, body.worker_id, body.lease_token
+      ).first();
+
+      if (!result) {
+        return json({ error: "Lease tidak cocok atau job tidak aktif" }, 409);
+      }
+      return json({ success: true, status: result.status, retry_allowed: result.status === "queued" });
     }
 
     // Colab tetap menggunakan token khusus.
@@ -546,7 +859,7 @@ export default {
             ORDER BY created_at ASC LIMIT 1
           )
           AND status = 'queued'
-          RETURNING id, type, prompt, source_url, created_at
+          RETURNING id, type, prompt, source_url, duration_seconds, created_at
         `).first();
 
         return json({ success: true, job: job || null });

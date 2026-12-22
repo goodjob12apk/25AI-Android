@@ -1,6 +1,7 @@
 name = "25ai2026"
 main = "worker/index.js"
 compatibility_date = "2026-12-07"
+migrations_dir = "migrations"
 
 [[d1_databases]]
 binding = "DB"
