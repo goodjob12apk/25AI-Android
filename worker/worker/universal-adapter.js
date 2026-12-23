@@ -5,6 +5,38 @@
  * Supports configured REST API providers.
  */
 
+
+export function extractGeneratedText(value, depth = 0) {
+  if (depth > 7 || value == null) return "";
+  if (typeof value === "string") {
+    const text = value.trim();
+    if (!text) return "";
+    if (text.startsWith("{") || text.startsWith("[")) {
+      try { return extractGeneratedText(JSON.parse(text), depth + 1); }
+      catch {}
+    }
+    return text;
+  }
+  if (Array.isArray(value)) {
+    return value.map(v => extractGeneratedText(v, depth + 1))
+      .filter(Boolean).join("\n").trim();
+  }
+  if (typeof value !== "object") return "";
+
+  const keys = [
+    "output_text", "generated_text", "text", "answer",
+    "content", "message", "choices", "candidates",
+    "output", "response", "result", "data", "parts"
+  ];
+  for (const key of keys) {
+    if (value[key] !== undefined) {
+      const found = extractGeneratedText(value[key], depth + 1);
+      if (found) return found;
+    }
+  }
+  return "";
+}
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -84,20 +116,12 @@ async function submitJob(provider, key, prompt, type) {
 export async function universalGenerate(request, env) {
   const { prompt, type = "video" } = await request.json();
 
-  if (!prompt || !["video", "image"].includes(type)) {
+  if (!prompt || !["text", "video", "image"].includes(type)) {
     return json({ error: "Prompt atau jenis tidak valid" }, 400);
   }
 
   const providers = getProviders(env);
   const keys = getKeys(env);
-
-  // Filter only providers matching the requested category.
-  const candidates = providers
-    .filter(p =>
-      p.enabled &&
-      (p.category === type || p.category === "both") &&
-      p.cost === "free" || false
-    );
 
   // Include paid providers only when explicitly allowed.
   const allowed = providers.filter(p =>

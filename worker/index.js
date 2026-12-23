@@ -1,3 +1,5 @@
+import { universalGenerate, extractGeneratedText } from "./worker/universal-adapter.js";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -478,6 +480,52 @@ export default {
     }
 
     // Semua job harus memiliki sesi pengguna aktif.
+
+    // 25AI AI Text Generator
+    if (path === "/api/generate/text" && method === "POST") {
+      const user = await currentUser(request, env);
+      if (!user) return json({ error: "Login diperlukan" }, 401);
+
+      const body = await readBody(request);
+      const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
+      if (!prompt || prompt.length > 12000) {
+        return json({ error: "Instruksi cerita wajib diisi dan maksimal 12000 karakter" }, 400);
+      }
+
+      const generateRequest = new Request(request.url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt, type: "text" })
+      });
+
+      try {
+        const result = await universalGenerate(generateRequest, env);
+        const data = await result.json().catch(() => ({}));
+
+        if (!result.ok) return json(data, result.status);
+
+        const story = extractGeneratedText(data?.job?.result ?? data?.result ?? data);
+        if (!story) {
+          return json({
+            error: "Provider menerima permintaan tetapi belum mengembalikan teks cerita. Periksa format respons atau dukungan polling provider.",
+            provider: data?.selectedProvider || null
+          }, 502);
+        }
+
+        if (story.length > 4500) {
+          return json({ error: "Hasil cerita terlalu panjang. Maksimal 4500 karakter." }, 422);
+        }
+
+        return json({
+          success: true,
+          story,
+          provider: data?.selectedProvider || null
+        });
+      } catch {
+        return json({ error: "Generator cerita gagal diproses." }, 502);
+      }
+    }
+
     if (path === "/api/jobs" && method === "POST") {
       const user = await currentUser(request, env);
       if (!user) return json({ error: "Login diperlukan" }, 401);
