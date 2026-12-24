@@ -328,7 +328,8 @@ export default {
             id: user.id,
             username: user.username,
             role: user.role,
-            status: user.status
+            status: user.status,
+            access_expires_at: user.access_expires_at
           }
         });
       } catch {

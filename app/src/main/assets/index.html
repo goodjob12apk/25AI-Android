@@ -23,6 +23,11 @@
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:22px;padding:8px 12px;font-size:12px;color:var(--white);background:#E7F1E8}.chip.sel{border-color:#52695A;color:#263B30;background:#C3DDC8}
 .full{width:100%;margin-top:10px}.muted{color:var(--muted);font-size:12px;line-height:1.5}.bar{height:1px;background:var(--line);margin:18px 0}
 .card{background:#E7F1E8;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.secondary{background:transparent;border:1px solid var(--line);border-radius:12px;padding:11px;color:var(--white);font-weight:700}.danger{color:#9a3028;border-color:#d7aaa5}.status{font-size:12px;font-weight:bold}.hidden{display:none!important}button:disabled{opacity:.55}.video{width:100%;max-height:360px;background:#111;border-radius:12px;margin-top:10px}
+#userExpiry{
+ display:block;text-align:center;color:#83B9F2;
+ font-size:inherit;font-weight:700;
+ font-variant-numeric:tabular-nums;margin:5px 0 8px;
+}
 </style>
 </head>
 <body>
@@ -61,7 +66,7 @@
 <section id="assets" class="page"><div class="section"><h2>Pekerjaan saya</h2><p class="muted">Status diperbarui dari backend. Hasil video muncul setelah Colab menyelesaikan render.</p><div id="jobsList"><div class="notice">Belum ada pekerjaan yang dimuat.</div></div><button class="secondary full" onclick="loadJobs()">Muat ulang pekerjaan</button></div></section>
 <section id="profile" class="page"><div class="section"><h2>Akun 25AI</h2>
  <div id="guestPanel" class="card"><h3>Masuk</h3><div class="field"><label>Username</label><input id="loginUsername" autocomplete="username" maxlength="30" placeholder="Username"></div><div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="Password"></div><button class="cta full" onclick="login()">Login</button><div class="bar"></div><h3>Daftar dengan kode undangan</h3><div class="field"><label>Kode undangan</label><input id="inviteCode" autocomplete="off" placeholder="Kode undangan"></div><div class="field"><label>Username baru</label><input id="registerUsername" autocomplete="username" maxlength="30" placeholder="3–30 karakter: huruf, angka, underscore"></div><div class="field"><label>Email (opsional)</label><input id="registerEmail" type="email" autocomplete="email" placeholder="email@contoh.com"></div><div class="field"><label>Password baru</label><input id="registerPassword" type="password" autocomplete="new-password" maxlength="128" placeholder="Minimal 10 karakter"></div><button class="secondary full" onclick="register()">Daftar akun</button><p class="muted">Pendaftaran memerlukan kode undangan yang dibuat oleh admin.</p><div id="authMessage" class="notice hidden"></div></div>
- <div id="userPanel" class="card hidden"><h3 id="userName">Akun</h3><p class="muted" id="userRole"></p><button class="secondary full" onclick="loadJobs();show('assets')">Lihat pekerjaan saya</button><button class="secondary danger full" onclick="logout()">Keluar</button></div>
+ <div id="userPanel" class="card hidden"><h3 id="userName">Akun</h3><div id="userExpiry"></div><p class="muted" id="userRole"></p><button class="secondary full" onclick="loadJobs();show('assets')">Lihat pekerjaan saya</button><button class="secondary danger full" onclick="logout()">Keluar</button></div>
  <div id="adminPanel" class="card hidden">
   <h3>Panel Admin 25AI</h3>
   <p class="muted">Buat kode undangan dan kelola status akun pengguna.</p>
@@ -88,6 +93,7 @@ const API_BASE = "https://25ai2026.antonmartin702.workers.dev";
 const TOKEN_KEY = "25ai_session_token";
 let sessionToken = "";
 let currentUser = null;
+let accountExpiryTimer = null;
 let polling = {};
 
 function show(id,btn){
@@ -123,6 +129,25 @@ function updateVideoDurations(){
  const storySelect=document.getElementById("storyVideoDuration");
  if(storySelect)storySelect.innerHTML=markup;
 }
+function updateAccountExpiry(){
+ const el=document.getElementById("userExpiry");
+ if(!el || !currentUser)return;
+ const expiry=currentUser.access_expires_at;
+ if(!expiry){el.textContent="Tidak dibatasi";return}
+ const remaining=Date.parse(expiry)-Date.now();
+ if(!Number.isFinite(remaining)){el.textContent="Masa aktif tidak tersedia";return}
+ if(remaining<=0){
+  el.textContent="Perbarui masa aktif KODE Token Anda";
+  return;
+ }
+ const total=Math.floor(remaining/1000);
+ const days=Math.floor(total/86400);
+ const hours=Math.floor((total%86400)/3600);
+ const minutes=Math.floor((total%3600)/60);
+ const seconds=total%60;
+ el.textContent=days+" hari "+String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+}
+
 function renderAccount(){
  const logged=!!currentUser;
  const isAdmin=logged&&currentUser.role==="admin";
@@ -131,12 +156,16 @@ function renderAccount(){
  document.getElementById("guestPanel").classList.toggle("hidden",logged);
  document.getElementById("userPanel").classList.toggle("hidden",!logged);
  document.getElementById("adminPanel").classList.toggle("hidden",!isAdmin);
+ if(accountExpiryTimer)clearInterval(accountExpiryTimer);
  if(logged){
   document.getElementById("userName").textContent=currentUser.username;
   document.getElementById("userRole").textContent="Peran: "+currentUser.role+" • Status: "+currentUser.status;
+  updateAccountExpiry();
+  accountExpiryTimer=setInterval(updateAccountExpiry,1000);
+ }else{
+  document.getElementById("userExpiry").textContent="";
  }
 }
-
 function updateInviteQuota(){
  const isFree=document.getElementById("invitePackageType").value==="free";
  const quota=document.getElementById("inviteVideoQuota");
