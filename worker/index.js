@@ -408,6 +408,93 @@ export default {
       return json({ success: true, user_id: targetId, status });
     }
 
+
+    // Admin: memperpanjang masa aktif akun pengguna.
+    const renewalMatch = path.match(/^\/api\/admin\/users\/([a-f0-9-]+)\/renew$/i);
+    if (renewalMatch && method === "POST") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({ error: "Admin only" }, 403);
+
+      const body = await readBody(request);
+      const days = Number(body?.days);
+      const targetId = renewalMatch[1];
+
+      if (![30, 90, 180, 365].includes(days)) {
+        return json({ error: "Durasi harus 30, 90, 180, atau 365 hari" }, 400);
+      }
+      if (targetId === admin.id) {
+        return json({ error: "Admin tidak dapat memperpanjang akunnya sendiri melalui fitur ini" }, 400);
+      }
+
+      const target = await env.DB.prepare(`
+        SELECT id, role, access_expires_at
+        FROM users WHERE id = ?
+      `).bind(targetId).first();
+
+      if (!target) return json({ error: "Pengguna tidak ditemukan" }, 404);
+      if (target.role === "admin") {
+        return json({ error: "Akun admin tidak dapat diubah" }, 403);
+      }
+
+      const now = new Date();
+      const oldExpiry = target.access_expires_at
+        ? new Date(target.access_expires_at)
+        : null;
+
+      const base = oldExpiry &&
+        !Number.isNaN(oldExpiry.getTime()) &&
+        oldExpiry.getTime() > now.getTime()
+          ? oldExpiry
+          : now;
+
+      const nextExpiry = new Date(base.getTime());
+      nextExpiry.setUTCDate(nextExpiry.getUTCDate() + days);
+      const newExpiry = nextExpiry.toISOString();
+      const renewalId = crypto.randomUUID();
+
+      // Ketiga perubahan dijalankan dalam satu batch D1.
+      const results = await env.DB.batch([
+        env.DB.prepare(`
+          UPDATE users
+          SET access_expires_at = ?, status = 'active'
+          WHERE id = ? AND role != 'admin'
+        `).bind(newExpiry, targetId),
+
+        env.DB.prepare(`
+          UPDATE sessions
+          SET revoked_at = CURRENT_TIMESTAMP
+          WHERE user_id = ? AND revoked_at IS NULL
+        `).bind(targetId),
+
+        env.DB.prepare(`
+          INSERT INTO account_renewals
+          (id, user_id, admin_id, days, previous_expires_at, new_expires_at)
+          VALUES (?, ?, ?, ?, ?, ?)
+        `).bind(
+          renewalId,
+          targetId,
+          admin.id,
+          days,
+          target.access_expires_at || null,
+          newExpiry
+        )
+      ]);
+
+      if (!results[0]?.meta?.changes) {
+        return json({ error: "Perubahan akun gagal dilakukan" }, 409);
+      }
+
+      return json({
+        success: true,
+        message: "Masa aktif akun berhasil diperpanjang. Pengguna harus login kembali.",
+        user_id: targetId,
+        days,
+        previous_expires_at: target.access_expires_at || null,
+        access_expires_at: newExpiry,
+        status: "active"
+      });
+    }
+
     // Admin: membuat undangan dan menentukan masa akses.
     if (path === "/api/admin/invitations" && method === "POST") {
       const admin = await requireAdmin(request, env);
