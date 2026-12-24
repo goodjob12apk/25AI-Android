@@ -28,6 +28,14 @@
  font-size:inherit;font-weight:700;
  font-variant-numeric:tabular-nums;margin:5px 0 8px;
 }
+.password-toggle{
+ display:flex;align-items:center;gap:7px;
+ margin-top:8px;color:var(--muted);
+ font-size:12px;cursor:pointer;
+}
+.password-toggle input{
+ width:16px;height:16px;margin:0;accent-color:#52695A;
+}
 </style>
 </head>
 <body>
@@ -65,7 +73,9 @@
  </div></section>
 <section id="assets" class="page"><div class="section"><h2>Pekerjaan saya</h2><p class="muted">Status diperbarui dari backend. Hasil video muncul setelah Colab menyelesaikan render.</p><div id="jobsList"><div class="notice">Belum ada pekerjaan yang dimuat.</div></div><button class="secondary full" onclick="loadJobs()">Muat ulang pekerjaan</button></div></section>
 <section id="profile" class="page"><div class="section"><h2>Akun 25AI</h2>
- <div id="guestPanel" class="card"><h3>Masuk</h3><div class="field"><label>Username</label><input id="loginUsername" autocomplete="username" maxlength="30" placeholder="Username"></div><div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="Password"></div><button class="cta full" onclick="login()">Login</button><div class="bar"></div><h3>Daftar dengan kode undangan</h3><div class="field"><label>Kode undangan</label><input id="inviteCode" autocomplete="off" placeholder="Kode undangan"></div><div class="field"><label>Username baru</label><input id="registerUsername" autocomplete="username" maxlength="30" placeholder="3–30 karakter: huruf, angka, underscore"></div><div class="field"><label>Email (opsional)</label><input id="registerEmail" type="email" autocomplete="email" placeholder="email@contoh.com"></div><div class="field"><label>Password baru</label><input id="registerPassword" type="password" autocomplete="new-password" maxlength="128" placeholder="Minimal 10 karakter"></div><button class="secondary full" onclick="register()">Daftar akun</button><p class="muted">Pendaftaran memerlukan kode undangan yang dibuat oleh admin.</p><div id="authMessage" class="notice hidden"></div></div>
+ <div id="guestPanel" class="card"><h3>Masuk</h3><div class="field"><label>Username</label><input id="loginUsername" autocomplete="username" maxlength="30" placeholder="Username"></div><div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="Password">
+<label class="password-toggle"><input type="checkbox" onchange="togglePassword('loginPassword',this)"> Lihat password</label></div><button class="cta full" onclick="login()">Login</button><div class="bar"></div><h3>Daftar dengan kode undangan</h3><div class="field"><label>Kode undangan</label><input id="inviteCode" autocomplete="off" placeholder="Kode undangan"></div><div class="field"><label>Username baru</label><input id="registerUsername" autocomplete="username" maxlength="30" placeholder="3–30 karakter: huruf, angka, underscore"></div><div class="field"><label>Email (opsional)</label><input id="registerEmail" type="email" autocomplete="email" placeholder="email@contoh.com"></div><div class="field"><label>Password baru</label><input id="registerPassword" type="password" autocomplete="new-password" maxlength="128" placeholder="Minimal 10 karakter">
+<label class="password-toggle"><input type="checkbox" onchange="togglePassword('registerPassword',this)"> Lihat password</label></div><button class="secondary full" onclick="register()">Daftar akun</button><p class="muted">Pendaftaran memerlukan kode undangan yang dibuat oleh admin.</p><div id="authMessage" class="notice hidden"></div></div>
  <div id="userPanel" class="card hidden"><h3 id="userName">Akun</h3><div id="userExpiry"></div><p class="muted" id="userRole"></p><button class="secondary full" onclick="loadJobs();show('assets')">Lihat pekerjaan saya</button><button class="secondary danger full" onclick="logout()">Keluar</button></div>
  <div id="adminPanel" class="card hidden">
   <h3>Panel Admin 25AI</h3>
@@ -103,6 +113,7 @@ function show(id,btn){
  const b=btn||document.querySelector('.nav button[data-page="'+id+'"]'); if(b)b.classList.add("active");
  window.scrollTo(0,0);
 }
+function togglePassword(id,checkbox){const input=document.getElementById(id);if(input)input.type=checkbox.checked?"text":"password";}
 function pick(el){el.parentElement.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel"));el.classList.add("sel")}
 function message(id,text,isError=false){const el=document.getElementById(id);if(!el)return;el.textContent=text;el.classList.remove("hidden");el.style.borderColor=isError?"#c66":"#AFC8B5"}
 function clearMessage(id){const el=document.getElementById(id);if(el)el.classList.add("hidden")}
